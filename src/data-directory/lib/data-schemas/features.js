@@ -1,24 +1,20 @@
 import { schema } from '@/frame/lib/frontmatter'
 
-interface FeatureVersionsSchema {
-  type: 'object'
-  properties: {
-    versions: any
-  }
-  additionalProperties: false
-}
-
 // Copy the properties from the frontmatter schema.
-const featureVersions: FeatureVersionsSchema = {
-  type: 'object',
+const featureVersions = {
   properties: {
-    versions: Object.assign({}, (schema.properties as any).versions),
+    versions: Object.assign({}, schema.properties.versions),
   },
-  additionalProperties: false,
 }
 
 // Remove the feature versions properties.
 // We don't want to allow features within features! We just want pure versioning.
 delete featureVersions.properties.versions.properties.feature
+
+// Call it invalid if any properties other than version properties are found.
+featureVersions.additionalProperties = false
+
+// avoid ajv strict warning
+featureVersions.type = 'object'
 
 export default featureVersions
